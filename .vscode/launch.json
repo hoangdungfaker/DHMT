@@ -2,13 +2,26 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": ".NET Core Attach",
+            "type": "coreclr",
+            "request": "attach"
+        },
+        {
             "name": "Chạy main_lst (Không đồ họa)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/bspline-road-detai17/bin/bspline_lst.exe",
-            "args": ["data/input/road.png", "-n", "20", "-d", "3", "-t", "222"],
+            "program": "${workspaceFolder}/DHMT/bin/bspline_lst.exe",
+            "args": [
+                "data/input/road.png",
+                "-n",
+                "20",
+                "-d",
+                "3",
+                "-t",
+                "222"
+            ],
             "stopAtEntry": false,
-            "cwd": "${workspaceFolder}/bspline-road-detai17",
+            "cwd": "${workspaceFolder}/DHMT",
             "environment": [],
             "externalConsole": false,
             "MIMode": "gdb",
@@ -26,10 +39,19 @@
             "name": "Chạy main.c (Có đồ họa OpenGL)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/bspline-road-detai17/bin/bspline_road.exe",
-            "args": ["data/input/road.png", "-n", "20", "-d", "3", "-t", "222", "--gl"],
+            "program": "${workspaceFolder}/DHMT/bin/bspline_road.exe",
+            "args": [
+                "data/input/road.png",
+                "-n",
+                "20",
+                "-d",
+                "3",
+                "-t",
+                "222",
+                "--gl"
+            ],
             "stopAtEntry": false,
-            "cwd": "${workspaceFolder}/bspline-road-detai17",
+            "cwd": "${workspaceFolder}/DHMT",
             "environment": [],
             "externalConsole": false,
             "MIMode": "gdb",

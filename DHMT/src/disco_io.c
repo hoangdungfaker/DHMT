@@ -43,7 +43,7 @@ int writeDiscoCurve(const char *path, const BSplineCurveLST *c,
     fprintf(f, "// Control Points%s", NL);
     for (int i = 0; i < c->Unum; i++) {
         double x = (c->P4[i].x - cx) * scale;
-        double y = (c->P4[i].y - cy) * scale;
+        double y = -(c->P4[i].y - cy) * scale;
         for (int r = 0; r < 3; r++) {
             fprintf(f, "%.8f %.8f %.8f %.8f 0%s",
                     x, y, c->P4[i].z, c->P4[i].w, NL);
@@ -120,7 +120,7 @@ int writeDiscoCurves(const char *path, const BSplineCurveLST *const *curves,
         fprintf(f, "// Control Points%s", NL);
         for (int i = 0; i < cv->Unum; i++) {
             double x = (cv->P4[i].x - cx) * scale;
-            double y = (cv->P4[i].y - cy) * scale;
+            double y = -(cv->P4[i].y - cy) * scale;
             for (int r = 0; r < 3; r++) {
                 fprintf(f, "%.8f %.8f %.8f %.8f 0%s",
                         x, y, cv->P4[i].z, cv->P4[i].w, NL);

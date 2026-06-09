@@ -60,4 +60,14 @@ SegmentSet *extractSegments(const Image *skel, int min_len);
 /** @brief Giải phóng tập đoạn. */
 void freeSegments(SegmentSet *s);
 
+/**
+ * @brief Tỉa bỏ các nhánh xương cụt (spurs) có độ dài <= max_spur_len.
+ */
+void pruneSkeleton(Image *skel, int max_spur_len);
+
+/**
+ * @brief Loại bỏ các pixel thừa (tam giác 3-pixel, ô 2x2) trong bộ xương.
+ */
+void cleanSkeleton(Image *skel);
+
 #endif /* SEGMENTS_H */

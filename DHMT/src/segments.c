@@ -4,6 +4,7 @@
  */
 #include "segments.h"
 #include <stdlib.h>
+#include <math.h>
 
 /* foreground = đường = giá trị 0. Trả 1 nếu (x,y) thuộc đường. */
 static int fg(const unsigned char *d, int w, int h, int x, int y) {
@@ -183,4 +184,149 @@ void freeSegments(SegmentSet *s) {
     for (int i = 0; i < s->count; i++) free(s->segs[i].pts);
     free(s->segs);
     free(s);
+}
+
+void pruneSkeleton(Image *skel, int max_spur_len) {
+    if (!skel || max_spur_len <= 0) return;
+    int w = skel->width, h = skel->height;
+    int n = w * h;
+    unsigned char *d = skel->data;
+
+    for (int step = 0; step < max_spur_len; step++) {
+        int *to_remove = (int *)calloc((size_t)n, sizeof(int));
+        if (!to_remove) return;
+
+        int any_removed = 0;
+        for (int p = 0; p < n; p++) {
+            if (d[p] != 0) continue;
+
+            int deg = degree(d, w, h, p);
+            if (deg == 1) {
+                int len = 0;
+                int cur = p;
+                int path[64];
+                path[len++] = cur;
+
+                int is_spur = 0;
+                while (len <= max_spur_len) {
+                    int next_px = -1;
+                    int cx = cur % w, cy = cur / w;
+                    for (int k = 0; k < 8; k++) {
+                        int nx = cx + DX[k], ny = cy + DY[k];
+                        if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                        int np2 = ny * w + nx;
+                        if (d[np2] == 0) {
+                            int is_back = 0;
+                            for (int j = 0; j < len; j++) {
+                                if (path[j] == np2) { is_back = 1; break; }
+                            }
+                            if (!is_back) {
+                                next_px = np2;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (next_px == -1) {
+                        is_spur = 1;
+                        break;
+                    }
+
+                    int cur_deg = degree(d, w, h, cur);
+                    if (cur_deg >= 3) {
+                        is_spur = 1;
+                        len--;
+                        break;
+                    }
+
+                    path[len++] = next_px;
+                    cur = next_px;
+                }
+
+                if (is_spur) {
+                    for (int i = 0; i < len; i++) {
+                        to_remove[path[i]] = 1;
+                    }
+                }
+            }
+        }
+
+        for (int p = 0; p < n; p++) {
+            if (to_remove[p]) {
+                d[p] = 255;
+                any_removed = 1;
+            }
+        }
+        free(to_remove);
+        if (!any_removed) break;
+    }
+}
+
+void cleanSkeleton(Image *skel) {
+    if (!skel || !skel->data || skel->channels != 1) return;
+    int w = skel->width, h = skel->height;
+    unsigned char *d = skel->data;
+
+    int changed = 1;
+    for (int pass = 0; pass < 10 && changed; pass++) {
+        changed = 0;
+        unsigned char *to_remove = (unsigned char *)calloc((size_t)w * h, 1);
+        if (!to_remove) return;
+
+        for (int y = 1; y < h - 1; y++) {
+            for (int x = 1; x < w - 1; x++) {
+                int p = y * w + x;
+                if (d[p] != 0 || to_remove[p]) continue;
+
+                int neighbors[8];
+                int n_count = 0;
+                for (int k = 0; k < 8; k++) {
+                    int nx = x + DX[k], ny = y + DY[k];
+                    int np2 = ny * w + nx;
+                    if (d[np2] == 0 && !to_remove[np2]) {
+                        neighbors[n_count++] = np2;
+                    }
+                }
+
+                int found = 0;
+                for (int i = 0; i < n_count && !found; i++) {
+                    int n1 = neighbors[i];
+                    int n1x = n1 % w, n1y = n1 / w;
+                    for (int j = i + 1; j < n_count && !found; j++) {
+                        int n2 = neighbors[j];
+                        int n2x = n2 % w, n2y = n2 / w;
+
+                        int ddx = abs(n1x - n2x);
+                        int ddy = abs(n1y - n2y);
+                        if (ddx <= 1 && ddy <= 1) {
+                            int deg_p  = degree(d, w, h, p);
+                            int deg_n1 = degree(d, w, h, n1);
+                            int deg_n2 = degree(d, w, h, n2);
+
+                            int remove_target = p;
+                            int min_deg = deg_p;
+                            if (deg_n1 < min_deg) {
+                                min_deg = deg_n1;
+                                remove_target = n1;
+                            }
+                            if (deg_n2 < min_deg) {
+                                remove_target = n2;
+                            }
+
+                            to_remove[remove_target] = 1;
+                            changed = 1;
+                            found = 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < w * h; i++) {
+            if (to_remove[i]) {
+                d[i] = 255;
+            }
+        }
+        free(to_remove);
+    }
 }

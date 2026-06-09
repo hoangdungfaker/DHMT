@@ -55,8 +55,8 @@ int main(int argc, char **argv) {
     const char *pixel_path = NULL;  /* NULL = tu suy ra tu ten anh */
     const char *out_path   = NULL;  /* NULL = tu suy ra tu ten anh */
     int Unum = 20, Udegree = 3, threshold = -1, max_samples = 300;
-    int do_blur = 1, bright_road = -1;  /* -1 = tu dong */
-    double lambda = 0.0, span = 60.0;
+    int do_blur = 0, bright_road = -1;  /* -1 = tu dong */
+    double lambda = 3.0, span = 60.0;
 
     for (int i = 2; i < argc; i++) {
         if      (!strcmp(argv[i], "-n") && i+1 < argc) Unum        = atoi(argv[++i]);
@@ -236,6 +236,11 @@ int main(int argc, char **argv) {
     if (thinZhangSuen(bin) != 0) {
         fprintf(stderr, "Loi: lam manh that bai\n"); return 1;
     }
+
+    cleanSkeleton(bin);
+    pruneSkeleton(bin, 4);
+    cleanSkeleton(bin);
+
     int min_len = (Udegree + 2 > 5) ? Udegree + 2 : 5;
     SegmentSet *segs = extractSegments(bin, min_len);
     if (!segs || segs->count == 0) {
@@ -273,7 +278,7 @@ int main(int argc, char **argv) {
         if (!Q) continue;
 
         /* Tính số đỉnh điều khiển an toàn để hệ phương trình luôn ổn định và không suy biến */
-        int nctrl = m / 2;
+        int nctrl = m / 6;
         if (nctrl > Unum) nctrl = Unum;
         if (nctrl < Udegree + 1) nctrl = Udegree + 1;
 
