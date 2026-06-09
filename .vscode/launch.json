@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Chạy main_lst (Không đồ họa)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bspline-road-detai17/bin/bspline_lst.exe",
+            "args": ["data/input/road.png", "-n", "20", "-d", "3", "-t", "222"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/bspline-road-detai17",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:\\msys64_new\\ucrt64\\bin\\gdb.exe",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "Build main_lst (Makefile)"
+        },
+        {
+            "name": "Chạy main.c (Có đồ họa OpenGL)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bspline-road-detai17/bin/bspline_road.exe",
+            "args": ["data/input/road.png", "-n", "20", "-d", "3", "-t", "222", "--gl"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/bspline-road-detai17",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:\\msys64_new\\ucrt64\\bin\\gdb.exe",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "Build main.c (OpenGL)"
+        }
+    ]
+}

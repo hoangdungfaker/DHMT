@@ -1,0 +1,19 @@
+# Build artifacts (kiến trúc C theo IMPLEMENTPLAN)
+bin/
+build/
+*.o
+a.out
+
+# Sản phẩm sinh ra khi chạy
+data/diempixel.dat
+data/output/*.dat
+data/output/*.png
+
+# Di sản kiến trúc C++ cũ (không còn dùng)
+bspline_road
+bsplinecurve.dat
+overlay_multi.png
+curves_multi.png
+overlay.png
+DATA/test1.dat
+DATA/test1_smooth.dat

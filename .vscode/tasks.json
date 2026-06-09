@@ -1,0 +1,28 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build main_lst (Makefile)",
+            "type": "shell",
+            "command": "mingw32-make",
+            "options": {
+                "cwd": "${workspaceFolder}/bspline-road-detai17"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Build main.c (OpenGL)",
+            "type": "shell",
+            "command": "gcc -std=c99 -Wall -Wextra -O2 -Iinclude src/main.c src/geometry.c src/image_processing.c src/pixel_extractor.c src/parameterization.c src/knot_vector.c src/basis_function.c src/least_square.c src/bspline.c src/evaluation.c src/visualization.c -o bin/bspline_road -lm -lfreeglut -lopengl32 -lglu32",
+            "options": {
+                "cwd": "${workspaceFolder}/bspline-road-detai17"
+            },
+            "group": "build",
+            "problemMatcher": ["$gcc"]
+        }
+    ]
+}
